@@ -495,7 +495,7 @@ async function main() {
         findings,
         token,
         repository,
-        assignee: process.env.DEPENDENCY_AUDIT_ASSIGNEE ?? "OnlyReadOneBook",
+        assignee: process.env.DEPENDENCY_AUDIT_ASSIGNEE ?? "onlyread1book",
     });
     for (const result of results) {
         console.log(`${result.action}: #${result.number} ${result.url}`);

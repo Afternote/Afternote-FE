@@ -210,7 +210,7 @@ async function publish(finding, issues, commentsByNumber) {
         findings: [finding],
         token: "test-token",
         repository: "Afternote/Afternote-FE",
-        assignee: "OnlyReadOneBook",
+        assignee: "onlyread1book",
         api,
     });
     return { actions: results.map((item) => item.action), calls };
