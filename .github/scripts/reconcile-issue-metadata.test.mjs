@@ -181,7 +181,7 @@ test("replaces wrong type, area, legacy internal labels and assignees while pres
             { name: "area:core" },
             { name: "area:home" },
         ],
-        assignees: [{ login: "OnlyReadOneBook" }, { login: "Sadturtleman" }],
+        assignees: [{ login: "onlyread1book" }, { login: "Sadturtleman" }],
     }));
     assert.equal(inspection.status, "valid");
     assert.equal(inspection.needsUpdate, true);
