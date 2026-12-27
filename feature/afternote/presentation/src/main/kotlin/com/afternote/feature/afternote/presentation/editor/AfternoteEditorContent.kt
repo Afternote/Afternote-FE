@@ -36,10 +36,10 @@ import com.afternote.feature.afternote.presentation.editor.memorial.rememberMemo
 import com.afternote.feature.afternote.presentation.editor.memorial.removableMemorialMediaTargets
 import com.afternote.feature.afternote.presentation.editor.processing.ProcessingMethodSection
 import com.afternote.feature.afternote.presentation.editor.receiver.AfternoteEditorReceiverSection
-import com.afternote.feature.afternote.presentation.editor.selection.DropdownMenuStyle
-import com.afternote.feature.afternote.presentation.editor.selection.EditorSelectionDropdown
+import com.afternote.feature.afternote.presentation.editor.selection.EditorSelectionField
 import com.afternote.feature.afternote.presentation.editor.selection.EditorServiceSelectionField
 import com.afternote.feature.afternote.presentation.editor.selection.EditorServiceSelectionSheet
+import com.afternote.feature.afternote.presentation.editor.selection.EditorTypeSelectionSheet
 import com.afternote.feature.afternote.presentation.editor.state.AfternoteEditorState
 import com.afternote.feature.afternote.presentation.editor.state.EditorFormState
 
@@ -62,20 +62,11 @@ private fun EditorContent(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        EditorSelectionDropdown(
+        EditorSelectionField(
             label = stringResource(R.string.afternote_editor_label_category),
-            selectedValue = form.selectedType,
-            options = AfternoteType.entries,
-            optionLabel = { it.toDropdownLabel() },
-            onValueSelected = state::onTypeSelected,
-            expanded = state.typeDropdownExpanded,
-            onExpandedChange = state::onTypeDropdownExpandedChange,
+            value = form.selectedType.toEditScreenLabel(),
+            onClick = state::openTypeSelectionSheet,
             enabled = isTypeSelectionEnabled,
-            menuStyle =
-                DropdownMenuStyle(
-                    shadowElevation = 10.dp,
-                    tonalElevation = 10.dp,
-                ),
         )
 
         if (isPrefillLoading) {
@@ -92,7 +83,7 @@ private fun EditorContent(
                 placeholder =
                     stringResource(
                         R.string.afternote_editor_service_placeholder,
-                        form.selectedType.toDropdownLabel(),
+                        form.selectedType.toEditScreenLabel(),
                     ),
             )
         }
@@ -154,6 +145,11 @@ fun AfternoteEditorBody(
         state = mediaSourceState,
         removableTargets = form.removableMemorialMediaTargets(),
     )
+    EditorTypeSelectionSheet(
+        visible = state.isTypeSelectionSheetVisible,
+        onDismissRequest = state::dismissTypeSelectionSheet,
+        onTypeSelected = state::onTypeSelected,
+    )
     EditorServiceSelectionSheet(
         visible = state.isServiceSelectionSheetVisible,
         type = form.selectedType,
@@ -166,7 +162,7 @@ fun AfternoteEditorBody(
 
 /**
  * 수정 모드 진입 시 `getDetail()` 응답이 도착하기 전까지 prefill 대상 섹션을 가리는 skeleton.
- * 카테고리 드롭다운은 navArg 로 즉시 채워지므로 본 컴포저블 위쪽에서 그대로 노출하고,
+ * 종류 필드는 navArg 로 즉시 채워지므로 본 컴포저블 위쪽에서 그대로 노출하고,
  * 본 컴포저블은 그 아래(서비스명·계정·처리 방법·메시지 등)를 카테고리별 대략적인 layout 으로 placeholder 처리한다.
  * [shimmerLoadingPlaceholder] 로 가벼운 shimmer 애니메이션을 적용.
  */
@@ -179,7 +175,7 @@ private fun EditorPrefillSkeleton(
         Spacer(modifier = Modifier.height(20.dp))
 
         if (type.hasServiceSelection) {
-            // 서비스명 드롭다운 자리.
+            // 서비스명 필드 자리.
             SkeletonBar(height = 56.dp)
             Spacer(modifier = Modifier.height(32.dp))
         }

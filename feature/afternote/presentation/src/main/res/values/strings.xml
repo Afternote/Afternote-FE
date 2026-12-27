@@ -30,7 +30,7 @@
     <string name="afternote_category_gallery_and_files">갤러리 및 파일</string>
     <string name="afternote_category_estate">재산 처리</string>
     <string name="afternote_category_memorial">추억 노트</string>
-    <!-- 에디터 종류 드롭다운 — [AfternoteType.editScreenLabelRes] 가 매핑하는 대상. 역매핑은 없으니 표시 문구로 종류를 되짚지 말 것. -->
+    <!-- 에디터 종류 선택 — [AfternoteType.editScreenLabelRes] 가 매핑하는 대상. 역매핑은 없으니 표시 문구로 종류를 되짚지 말 것. -->
     <string name="afternote_editor_category_social">소셜네트워크</string>
     <string name="afternote_editor_category_business">비즈니스</string>
     <string name="afternote_editor_category_gallery">갤러리 및 파일</string>
@@ -56,7 +56,7 @@
     <string name="afternote_editor_label_service_name">서비스명</string>
     <string name="afternote_editor_account_id_placeholder">아이디를 입력해 주세요.</string>
     <string name="afternote_editor_account_password_placeholder">비밀번호를 입력해 주세요.</string>
-    <!-- 서비스명 미선택 placeholder — %1$s 는 [AfternoteType.toDropdownLabel] (시안 700:36383: "소셜네트워크 선택하기") -->
+    <!-- 서비스명 미선택 placeholder — %1$s 는 [AfternoteType.toEditScreenLabel] (시안 700:36383: "소셜네트워크 선택하기") -->
     <string name="afternote_editor_service_placeholder">%1$s 선택하기</string>
 
     <!-- 수신자 선택 화면 (#540, 시안 3631:24820) -->
@@ -127,6 +127,7 @@
     <!-- Afternote editor (author) — UI strings -->
     <string name="afternote_editor_screen_title">애프터노트 작성하기</string>
     <string name="afternote_editor_submit">등록</string>
+    <string name="afternote_editor_type_sheet_title">종류 선택</string>
     <string name="afternote_editor_service_sheet_title_social">소셜 네트워크 서비스 선택</string>
     <string name="afternote_editor_service_sheet_title_gallery">갤러리 및 파일 서비스 선택</string>
     <string name="afternote_editor_service_sheet_title_business">비즈니스 서비스 선택</string>
@@ -137,7 +138,6 @@
     <string name="afternote_editor_playlist_empty_message">아직 추가한 곡이 없어요.\n아래 연필 버튼을 눌러 곡을 추가해 보세요.</string>
     <string name="afternote_editor_playlist_delete_all">전체 삭제</string>
     <string name="afternote_editor_playlist_delete_selected">선택 삭제</string>
-    <string name="afternote_editor_content_description_dropdown">드롭다운</string>
     <string name="afternote_editor_content_description_add">추가</string>
     <string name="afternote_editor_content_description_more">더보기</string>
     <string name="afternote_editor_semantics_required_field_description">%1$s, 필수 항목</string>
