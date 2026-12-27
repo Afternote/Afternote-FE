@@ -2,7 +2,7 @@
 
 `orgs/Afternote/actions/permissions` 의 `sha_pinning_required` 를 켜기 전에 필요한 전수 감사와 그 판정을 남긴다.
 
-**조직 설정은 이 감사 시점에 아직 켜지 않았다.** 켜는 것은 하위 저장소 전부에 즉시 적용되는 되돌리기 어려운 변경이라, 선행 조건이 다 채워진 뒤 사람이 판단해 실행한다. 명령과 조건은 아래 «조직 정책을 켜는 절차» 에 그대로 적어 뒀다.
+**2026-12-27 에 조직의 `sha_pinning_required` 를 켰다.** 적용 결과는 «6. 지금 상태» 에 있다. 2~5절은 켜기 전(2026-08-30)의 감사 기록과 절차다.
 
 관련 이슈: [#1538](https://github.com/Afternote/Afternote-FE/issues/1538) (Afternote-FE 저장소 한 곳) · [#1591](https://github.com/Afternote/Afternote-FE/issues/1591) (조직 수준)
 
@@ -206,13 +206,23 @@ gh api --method PUT orgs/Afternote/actions/permissions \
   -F sha_pinning_required=false
 ```
 
-## 6. 지금 상태 (2026-08-30)
+## 6. 지금 상태 (2026-12-27)
 
 | 범위 | `allowed_actions` | `sha_pinning_required` |
 | --- | --- | --- |
-| `orgs/Afternote` | `all` | `false` |
+| `orgs/Afternote` | `all` | `true` |
 | `repos/Afternote/Afternote-FE` | `selected` (github_owned + verified + 패턴 5줄) | `true` |
-| `repos/Afternote/Afternote-BE` | `all` | `false` |
-| `repos/Afternote/demo-repository` | `all` | `false` |
 
-Afternote-FE 저장소의 허용 목록은 [#1590](https://github.com/Afternote/Afternote-FE/pull/1590) 에서 `.github/scripts/supply-chain-policy.test.mjs` 에 미러링된다. 목록 밖 액션은 CI 가 아니라 run 시작 시점에 죽어 로그에 사유가 남지 않기 때문에, 그 침묵을 diff 옆의 red 로 바꾸는 장치다.
+켜기 직전 재감사: 저장소 3개, `uses` 1,214건, floating 0건, exit 0. 감사에 잡힌 액션의 `action.yml` 에는 composite 내부 `uses` 가 없었다.
+
+fixture 는 저장소 수준에서 pinning 을 켠 적이 없는 `demo-repository` 의 임시 브랜치에서 돌렸다(확인 뒤 삭제). 그래서 FE 저장소 설정을 잠시 끄는 5절의 절차는 쓰지 않았다.
+
+| 시점 | 참조 | 결과 |
+| --- | --- | --- |
+| 켜기 전 | `actions/checkout@v7` | success |
+| 켠 뒤 | `actions/checkout@v7` | failure, `all actions must be pinned to a full-length commit SHA` |
+| 켠 뒤 | `actions/checkout@3d3c42e5…` | success |
+
+`Afternote-BE` 는 켠 뒤 `TLS certificate expiry` 를 수동 실행해 success 를 확인했다.
+
+태그 참조는 `startup_failure` 가 아니라 job 의 `Set up job` 단계에서 실패하고 annotation 에 사유가 남았다(1절의 예상과 다르다). 되돌리는 명령은 5절 «되돌리기» 다.
