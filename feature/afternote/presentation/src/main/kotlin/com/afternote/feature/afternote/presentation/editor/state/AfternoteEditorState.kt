@@ -56,22 +56,30 @@ class AfternoteEditorState(
     var isServiceSelectionSheetVisible by mutableStateOf(false)
         private set
 
-    var typeDropdownExpanded by mutableStateOf(false)
+    var isTypeSelectionSheetVisible by mutableStateOf(false)
         private set
 
     /** 이벤트 처리에 사용할 최신 폼. 화면 표시는 수집된 `uiState.form`을 사용한다. */
     fun currentForm(): EditorFormState = getCurrentForm()
 
-    fun onTypeDropdownExpandedChange(expanded: Boolean) {
-        typeDropdownExpanded = expanded
+    /** 두 선택 시트는 동시에 열리지 않는다. */
+    fun openTypeSelectionSheet() {
+        dismissServiceSelectionSheet()
+        isTypeSelectionSheetVisible = true
+    }
+
+    fun dismissTypeSelectionSheet() {
+        isTypeSelectionSheetVisible = false
     }
 
     fun onTypeSelected(type: AfternoteType) {
+        dismissTypeSelectionSheet()
         dismissServiceSelectionSheet()
         setType(type)
     }
 
     fun openServiceSelectionSheet() {
+        dismissTypeSelectionSheet()
         isServiceSelectionSheetVisible = true
     }
 
