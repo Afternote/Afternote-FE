@@ -25,6 +25,7 @@ import com.afternote.feature.afternote.presentation.editor.EditorSectionLabel
  * 선택 시트를 여는 접힌 필드.
  *
  * @param placeholder [value]가 비어 있을 때 흐리게 보여 줄 안내 문구
+ * @param isRequired 라벨에 필수 점을 붙일지 여부
  * @param enabled false이면 값은 그대로 보여 주고 클릭 동작과 셰브론을 없앤다
  */
 @Composable
@@ -34,6 +35,7 @@ internal fun EditorSelectionField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
+    isRequired: Boolean = false,
     enabled: Boolean = true,
 ) {
     Column(
@@ -42,6 +44,7 @@ internal fun EditorSelectionField(
     ) {
         EditorSectionLabel(
             text = label,
+            isRequired = isRequired,
             style = AfternoteDesign.typography.captionLargeR,
             color = AfternoteDesign.colors.gray7,
         )

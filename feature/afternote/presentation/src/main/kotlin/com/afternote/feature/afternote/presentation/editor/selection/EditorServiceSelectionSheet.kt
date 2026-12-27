@@ -51,6 +51,7 @@ internal fun EditorServiceSelectionField(
         onClick = onClick,
         modifier = modifier,
         placeholder = placeholder,
+        isRequired = true,
     )
 }
 

@@ -93,7 +93,7 @@
     <string name="afternote_validation_title_required">서비스명: 애프터노트를 등록하려면 서비스를 먼저 선택해 주세요.</string>
     <string name="afternote_validation_account_credentials_required">계정정보: 계정 정보가 입력되지 않으면 저장할 수 없습니다.</string>
     <string name="afternote_validation_multiple_required_fields">입력하지 않은 항목이 있습니다. 확인 후 다시 시도해 주세요.</string>
-    <string name="afternote_validation_leave_message_body_required">남기실 말씀의 내용을 입력해 주세요.</string>
+    <string name="afternote_validation_leave_message_body_required">남기실 말씀: 내용을 입력해 주세요.</string>
     <string name="afternote_content_description_video_play">영상 재생</string>
     <string name="afternote_content_description_memorial_video_thumbnail">장례식에 남길 영상 썸네일</string>
 
