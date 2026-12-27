@@ -248,6 +248,7 @@ const openLive = {
     headRefOid: HEAD,
     baseRefName: "develop",
     mergeQueueEntry: null,
+    author: { login: "onlyread1book" },
     stack: null,
     timelineItems: { nodes: [{ createdAt: "2026-09-04T08:00:00Z" }] },
 };
@@ -711,4 +712,13 @@ test("워크플로: 방출 처리는 시크릿 없이 dispatch 만 하고, 재�
     assert.match(requeue, /MODE: requeue/);
     assert.match(requeue, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
     assert.match(requeue, /persist-credentials: false/);
+});
+
+test("다른 사람이 작성한 PR 은 재투입하지 않고 직접 투입을 안내한다", async () => {
+    const api = fakeApi({ live: { ...openLive, author: { login: "someone-else" } } });
+    const result = await handleDequeue({ api, repository: REPO, number: 2208, reason: "UNKNOWN_REMOVAL_REASON", logger: silent });
+    assert.equal(result.action, "comment-not-owner");
+    assert.equal(enqueueMutations(api).length, 0);
+    assert.equal(commentPosts(api).length, 1);
+    assert.ok(!JSON.stringify(commentPosts(api)[0].body).includes("merge-queue-dequeue:requeued"));
 });

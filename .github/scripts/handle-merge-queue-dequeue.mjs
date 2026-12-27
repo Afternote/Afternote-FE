@@ -37,6 +37,8 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
+// 자동 재투입은 MERGE_QUEUE_TOKEN 주인 본인이 작성한 PR 만 한다. viewed-auto-merge 의 VIEWED_BY 와 같은 사람이다.
+export const REQUEUE_AUTHOR = "onlyread1book";
 export const REQUEUE_MARKER_PREFIX = "<!-- merge-queue-dequeue:requeued head=";
 // payload 의 reason 표기가 문서화돼 있지 않아(timeline 은 failed_checks·merged 소문자) 대문자로 맞춰 비교한다.
 export const NO_ACTION_REASONS = new Set(["MANUAL", "ALREADY_MERGED", "MERGE", "MERGED"]);
@@ -228,6 +230,7 @@ export async function fetchLivePullRequest(api, repository, number) {
                     state
                     headRefOid
                     baseRefName
+                    author { login }
                     mergeQueueEntry { state position }
                     stack { number baseRefName }
                     timelineItems(last: 5, itemTypes: [ADDED_TO_MERGE_QUEUE_EVENT]) {
@@ -396,6 +399,15 @@ export function renderMissingQueueTokenComment({ headSha, repository, number, st
     ].join("\n");
 }
 
+export function renderNotOwnerComment({ headSha, repository, number, stack = false }) {
+    return [
+        "### merge queue 방출: 자동 재투입 대상이 아니다",
+        "",
+        `head \`${shortSha(headSha)}\`. 자동 재투입은 ${REQUEUE_AUTHOR} 계정이 작성한 PR 만 한다.`,
+        `\`${manualEnqueueCommand({ repository, number, stack })}\` 로 직접 투입한다.`,
+    ].join("\n");
+}
+
 export async function handleDequeue({
     api,
     repository,
@@ -426,6 +438,7 @@ export async function handleDequeue({
     let action = decide({ reason, failedJobs, requeueCount });
     // 위쪽 PR 의 재투입이 아래 PR 의 실패 판정을 덮지 않게 밑단에서만 자동 재투입한다(2026-09-27 #2177).
     if (action === "requeue" && stack && !isStackBottom(live)) action = "comment-stack-upper";
+    if (action === "requeue" && live.author?.login !== REQUEUE_AUTHOR) action = "comment-not-owner";
     logger.log(`#${number} reason=${reason} head=${shortSha(headSha)} 스택=${stack ? live.stack?.number ?? "?" : "없음"} 마지막투입=${since ?? "?"} 실패job=${failedJobs.length} 재투입횟수=${requeueCount} → ${action}`);
 
     const result = { action, failedJobs, requeueCount, stack: live.stack?.number ?? null };
@@ -437,6 +450,8 @@ export async function handleDequeue({
         await postComment(api, repository, number, renderGiveUpComment({ reason, headSha, repository, number, stack }));
     } else if (action === "comment-stack-upper") {
         await postComment(api, repository, number, renderStackUpperComment({ reason, headSha, repository, number }));
+    } else if (action === "comment-not-owner") {
+        await postComment(api, repository, number, renderNotOwnerComment({ headSha, repository, number, stack }));
     } else if (action === "requeue") {
         // 마커를 먼저 남긴다 — 재투입 뒤 코멘트가 실패하면 다음 방출에서 두 번째 재투입이 나간다.
         await postComment(api, repository, number, renderRequeueComment({ reason, headSha, failedJobs }));
