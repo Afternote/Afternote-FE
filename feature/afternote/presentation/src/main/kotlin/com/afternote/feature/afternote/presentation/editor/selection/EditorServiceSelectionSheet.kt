@@ -60,7 +60,7 @@ internal fun EditorServiceSelectionField(
     ) {
         EditorSectionLabel(
             text = stringResource(R.string.afternote_editor_label_service_name),
-            isRequired = false,
+            isRequired = true,
             style = AfternoteDesign.typography.captionLargeR,
             color = AfternoteDesign.colors.gray7,
         )
