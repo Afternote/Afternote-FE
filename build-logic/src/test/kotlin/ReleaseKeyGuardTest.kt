@@ -127,6 +127,54 @@ class ReleaseKeyGuardTest {
         assertNull(result.task(":checkReleaseSigningForRelease"))
     }
 
+    @Test
+    fun `다른 Firebase 프로젝트의 설정이면 release 경로가 실패한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+        writeGoogleServices("afternote-b4d3c")
+
+        val result = runner("bundleRelease").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":checkFirebaseProjectForRelease")?.outcome)
+        assertTrue(result.output.contains("현재 project_id: afternote-b4d3c"))
+    }
+
+    @Test
+    fun `Firebase 설정 파일이 없으면 release 경로가 실패한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+
+        val result = runner("bundleRelease").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":checkFirebaseProjectForRelease")?.outcome)
+    }
+
+    @Test
+    fun `팀 프로젝트와 CI 자리표시 설정은 release 경로를 통과한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+
+        listOf("afternote-android", "afternote-ci-stub").forEach { projectId ->
+            writeGoogleServices(projectId)
+
+            val result = runner("bundleRelease").build()
+
+            assertEquals(TaskOutcome.SUCCESS, result.task(":checkFirebaseProjectForRelease")?.outcome)
+        }
+    }
+
+    @Test
+    fun `다른 Firebase 프로젝트의 설정이어도 debug 경로는 가드를 태우지 않는다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+        writeGoogleServices("afternote-b4d3c")
+
+        val result = runner("assembleDebug").build()
+
+        assertNull(result.task(":checkFirebaseProjectForRelease"))
+    }
+
+    private fun writeGoogleServices(projectId: String) {
+        File(projectDir.root, "google-services.json")
+            .writeText("""{"project_info": {"project_id": "$projectId"}}""")
+    }
+
     private fun writeStubProject(guardWiring: String) {
         val classpathLiteral =
             guardClasspath()

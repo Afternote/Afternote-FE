@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import java.util.Properties
@@ -79,6 +80,38 @@ fun Project.requireReleaseSigningForReleaseBuild(missingKeys: List<String>) {
             |루트 local.properties 누락 항목: ${missingKeys.joinToString()}
             |네 키는 하나의 단위입니다 — 모두 채우세요. debug 와 달리 release 에는 폴백 keystore 가 없습니다.
             |생성·설정 방법은 README '비개발자 APK 배포' 섹션 참고.
+            """.trimMargin(),
+    )
+}
+
+/** 팀 Firebase 프로젝트. 서버도 이 프로젝트로 푸시를 보내고 Crashlytics 도 여기서 본다. */
+private const val FIREBASE_PROJECT_ID = "afternote-android"
+
+/** `.github/scripts/create-ci-config.mjs` 가 만드는 CI 전용 자리표시 프로젝트. */
+private const val CI_STUB_FIREBASE_PROJECT_ID = "afternote-ci-stub"
+
+/**
+ * release variant 가 다른 Firebase 프로젝트의 `google-services.json` 으로 빌드되면 끊는다.
+ *
+ * 파일은 gitignore 라 각자 받아 둔 옛 사본이 그대로 남을 수 있고, 그 상태로도 빌드와 기동은
+ * 정상이다. Play 1.0.2 가 삭제된 프로젝트의 사본으로 빌드돼 푸시 등록이 실패했다 (#2353).
+ */
+fun Project.requireFirebaseProjectForReleaseBuild() {
+    // providers 로 읽어야 파일을 바꿨을 때 configuration cache 가 옛 판정을 되살리지 않는다.
+    val config =
+        providers.fileContents(layout.projectDirectory.file("google-services.json")).asText.orNull
+    val projectInfo = (config?.let { JsonSlurper().parseText(it) } as? Map<*, *>)?.get("project_info")
+    val projectId = (projectInfo as? Map<*, *>)?.get("project_id")
+    registerReleaseBuildGuard(
+        taskName = "checkFirebaseProjectForRelease",
+        taskDescription = "release 빌드 전에 google-services.json 의 Firebase 프로젝트를 검증한다.",
+        isMissing = projectId != FIREBASE_PROJECT_ID && projectId != CI_STUB_FIREBASE_PROJECT_ID,
+        failureMessage =
+            """
+            |google-services.json 이 $FIREBASE_PROJECT_ID 프로젝트의 것이 아니어서 release 빌드를 중단합니다.
+            |현재 project_id: ${projectId ?: "읽을 수 없음"}
+            |다른 프로젝트의 설정으로 빌드하면 푸시를 받을 수 없고 오류 기록도 팀 Crashlytics 에 오지 않습니다.
+            |Firebase 콘솔의 $FIREBASE_PROJECT_ID 에서 파일을 다시 받아 app/ 에 두세요.
             """.trimMargin(),
     )
 }
