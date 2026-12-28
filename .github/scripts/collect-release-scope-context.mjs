@@ -79,7 +79,9 @@ export function distributionRelationForCompareStatus(status) {
 }
 
 function distributionRunTime(run) {
-    for (const value of [run.updated_at, run.run_started_at, run.created_at]) {
+    // updated_at 은 배포가 끝난 뒤에도 GitHub 이 바꾼다. 9월 실행이 12월 값을 갖기도 해 순서로 쓰지 않는다.
+    // 재실행하면 run_started_at 이 새 시도의 시작 시각으로 바뀐다.
+    for (const value of [run.run_started_at, run.created_at, run.updated_at]) {
         const timestamp = Date.parse(value ?? "");
         if (!Number.isNaN(timestamp)) {
             return timestamp;
@@ -160,9 +162,29 @@ async function requestJson(url, token, options = {}) {
     return response.json();
 }
 
-async function listClosedDevelopPullRequests(apiUrl, repository, token) {
+/**
+ * 닫힌 PR 을 최근 갱신 순으로 읽다가 기준 배포보다 오래된 PR 이 나오면 멈춘다.
+ * 기준 커밋 뒤에 병합된 PR 은 updated_at 이 기준 커밋 시각보다 늦으므로 빠지지 않는다.
+ * 기준이 없으면 끝까지 읽고, 상한을 넘으면 잘린 목록을 쓰지 않고 실패한다.
+ */
+export async function collectClosedPullRequests(fetchPage, baselineCommittedAt) {
+    const baselineTime = Date.parse(baselineCommittedAt ?? "");
     const pullRequests = [];
     for (let page = 1; page <= MAX_PULL_REQUEST_PAGES; page += 1) {
+        const pageItems = await fetchPage(page);
+        pullRequests.push(...pageItems);
+        const oldestUpdate = Date.parse(pageItems.at(-1)?.updated_at ?? "");
+        if (pageItems.length < 100 || oldestUpdate < baselineTime) {
+            return pullRequests;
+        }
+    }
+    throw new Error(
+        `More than ${MAX_PULL_REQUEST_PAGES * 100} closed develop PRs require pagination`,
+    );
+}
+
+async function listClosedDevelopPullRequests(apiUrl, repository, token, baselineCommittedAt) {
+    return collectClosedPullRequests((page) => {
         const query = new URLSearchParams({
             state: "closed",
             base: "develop",
@@ -171,18 +193,8 @@ async function listClosedDevelopPullRequests(apiUrl, repository, token) {
             per_page: "100",
             page: String(page),
         });
-        const pageItems = await requestJson(
-            `${apiUrl}/repos/${repository}/pulls?${query.toString()}`,
-            token,
-        );
-        pullRequests.push(...pageItems);
-        if (pageItems.length < 100) {
-            return pullRequests;
-        }
-    }
-    throw new Error(
-        `More than ${MAX_PULL_REQUEST_PAGES * 100} closed develop PRs require pagination`,
-    );
+        return requestJson(`${apiUrl}/repos/${repository}/pulls?${query.toString()}`, token);
+    }, baselineCommittedAt);
 }
 
 async function loadPullRequestsForCommit(apiUrl, repository, commitSha, token) {
@@ -328,6 +340,15 @@ function gitCommitExists(commitSha) {
     }
 }
 
+function gitCommittedAt(commitSha) {
+    if (!commitSha || !gitCommitExists(commitSha)) {
+        return null;
+    }
+    return execFileSync("git", ["show", "-s", "--format=%cI", commitSha], {
+        encoding: "utf8",
+    }).trim();
+}
+
 async function main() {
     const token = process.env.GITHUB_TOKEN;
     const repository = process.env.GITHUB_REPOSITORY;
@@ -367,7 +388,12 @@ async function main() {
 
     const allPullRequests = covered
         ? []
-        : await listClosedDevelopPullRequests(apiUrl, repository, token);
+        : await listClosedDevelopPullRequests(
+              apiUrl,
+              repository,
+              token,
+              gitCommittedAt(baselineSha),
+          );
     const selectedPullRequests = covered
         ? []
         : selectMergedPullRequestsByAncestry(
