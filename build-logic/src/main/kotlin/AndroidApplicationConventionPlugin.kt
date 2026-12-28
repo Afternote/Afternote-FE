@@ -24,6 +24,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
 
             requireFirebaseProjectForReleaseBuild()
+            requireMainCommitForPlayBuild()
         }
     }
 }
