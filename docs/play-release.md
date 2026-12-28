@@ -99,6 +99,8 @@ Firebase App Distribution 경로([`release-distribution.yml`](../.github/workflo
 
 Play 배포 워크플로의 AAB 빌드 단계만 `AFTERNOTE_STORE_DISTRIBUTED_BUILD=true`를 전달한다. 이 값은 `BuildConfig.STORE_DISTRIBUTED_BUILD`에 들어가 강제 업데이트 적용 가능 여부를 결정한다. 미설정이거나 정확히 `true`가 아니면 비활성화된다. 로컬·Firebase 빌드는 versionCode를 올려도 이 설정 없이는 강제 업데이트를 적용하지 않는다. 이 설정은 배포 채널 선언이며 실제 설치 출처나 서명을 검사하지 않는다.
 
+로컬에서 이 값을 켜고 빌드할 때도 `main`의 코드여야 한다. 현재 커밋이 `origin/main`에 없으면 `checkPlayBuildCommitForRelease`에서 빌드가 멈춘다. 고친 것을 Play에 내보내려면 먼저 `develop` → `main` 릴리스 PR을 병합한다.
+
 ### versionCode 정책
 
 | 빌드 | versionCode | 산출 주체 |

@@ -117,6 +117,36 @@ fun Project.requireFirebaseProjectForReleaseBuild() {
 }
 
 /**
+ * Play 에 올릴 release 빌드(`AFTERNOTE_STORE_DISTRIBUTED_BUILD=true`)가 `main` 에 없는 커밋이면 끊는다.
+ *
+ * 배포 워크플로는 `main` 에서만 돌지만 로컬 빌드에는 그 조건이 없어, develop 에서 갈라진 코드로
+ * Play용 파일을 만들 수 있었다 (#2360).
+ */
+fun Project.requireMainCommitForPlayBuild() {
+    if (providers.environmentVariable("AFTERNOTE_STORE_DISTRIBUTED_BUILD").orNull != "true") return
+    val isMainCommit =
+        providers
+            .exec {
+                workingDir(layout.projectDirectory)
+                commandLine("git", "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/main")
+                isIgnoreExitValue = true
+            }.result
+            .get()
+            .exitValue == 0
+    registerReleaseBuildGuard(
+        taskName = "checkPlayBuildCommitForRelease",
+        taskDescription = "Play용 release 빌드 전에 현재 커밋이 origin/main 에 있는지 검증한다.",
+        isMissing = !isMainCommit,
+        failureMessage =
+            """
+            |현재 커밋이 origin/main 에 없어 Play용 release 빌드를 중단합니다.
+            |Play 에는 main 에서 만든 파일만 올립니다. 올릴 변경을 main 에 병합하고 git fetch 한 뒤 main 에서 빌드하세요.
+            |올리지 않을 시험 빌드라면 AFTERNOTE_STORE_DISTRIBUTED_BUILD 를 빼고 빌드하세요.
+            """.trimMargin(),
+    )
+}
+
+/**
  * `preReleaseBuild` 에 매달아 release variant 를 실제로 빌드할 때만 도는 검증 태스크를 등록한다.
  *
  * 판정과 메시지를 값으로 받는 이유는 configuration cache 다 — 태스크 상태가 직렬화되므로 액션
