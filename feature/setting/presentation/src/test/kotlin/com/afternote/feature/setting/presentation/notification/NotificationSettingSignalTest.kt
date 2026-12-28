@@ -142,6 +142,8 @@ class NotificationSettingSignalTest {
                     NotificationSettingScreen(
                         onBack = {},
                         onPushNotificationClick = {},
+                        onDelegateClick = {},
+                        onAnniversaryClick = {},
                         viewModel = viewModel,
                     )
                 }

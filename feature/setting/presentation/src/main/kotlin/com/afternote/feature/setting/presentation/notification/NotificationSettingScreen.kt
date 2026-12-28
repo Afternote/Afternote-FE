@@ -52,6 +52,8 @@ import kotlinx.coroutines.launch
 internal fun NotificationSettingScreen(
     onBack: () -> Unit,
     onPushNotificationClick: () -> Unit,
+    onDelegateClick: () -> Unit,
+    onAnniversaryClick: () -> Unit,
     viewModel: PushNotificationViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -111,6 +113,8 @@ internal fun NotificationSettingScreen(
         snackbarHostState = snackbarHostState,
         onBack = onBack,
         onPushNotificationClick = onPushNotificationClick,
+        onDelegateClick = onDelegateClick,
+        onAnniversaryClick = onAnniversaryClick,
         onDeviceAlarmClick = {
             val permissionGranted =
                 ContextCompat.checkSelfPermission(
@@ -139,6 +143,8 @@ private fun NotificationSettingContent(
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onPushNotificationClick: () -> Unit,
+    onDelegateClick: () -> Unit,
+    onAnniversaryClick: () -> Unit,
     onDeviceAlarmClick: () -> Unit,
     onMarketingConsentChange: (MarketingConsent, Boolean) -> Unit,
 ) {
@@ -197,6 +203,15 @@ private fun NotificationSettingContent(
                     onPushCheck = { onMarketingConsentChange(MarketingConsent.PUSH, it) },
                 )
             }
+            // 대리인·기념일(#2321)은 기기 알림이 꺼져 있어도 고칠 수 있다 — 푸시가 아니어도 알림함과 알림톡으로 쓰인다.
+            SettingMenuItem(
+                label = stringResource(R.string.setting_delegate_menu),
+                onClick = onDelegateClick,
+            )
+            SettingMenuItem(
+                label = stringResource(R.string.setting_anniversary_menu),
+                onClick = onAnniversaryClick,
+            )
         }
     }
 }

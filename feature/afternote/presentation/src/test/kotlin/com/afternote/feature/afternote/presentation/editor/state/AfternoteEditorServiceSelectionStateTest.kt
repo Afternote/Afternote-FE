@@ -51,6 +51,30 @@ class AfternoteEditorServiceSelectionStateTest {
         assertTrue(state.serviceSearchQueryState.text.isEmpty())
     }
 
+    @Test
+    fun `종류 sheet를 열면 서비스 sheet와 query가 닫힌다`() {
+        val state = editorState()
+        state.openServiceSelectionSheet()
+        state.serviceSearchQueryState.edit { append("인스타") }
+
+        state.openTypeSelectionSheet()
+
+        assertTrue(state.isTypeSelectionSheetVisible)
+        assertFalse(state.isServiceSelectionSheetVisible)
+        assertTrue(state.serviceSearchQueryState.text.isEmpty())
+    }
+
+    @Test
+    fun `서비스 sheet를 열면 종류 sheet가 닫힌다`() {
+        val state = editorState()
+        state.openTypeSelectionSheet()
+
+        state.openServiceSelectionSheet()
+
+        assertTrue(state.isServiceSelectionSheetVisible)
+        assertFalse(state.isTypeSelectionSheetVisible)
+    }
+
     private fun editorState(
         setType: (AfternoteType) -> Unit = {},
         setService: (String) -> Unit = {},

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -173,6 +174,21 @@ class EditorServiceSelectionSheetTest {
         val field = composeRule.scanEnabledClickTargets().single { it.name == "사내 레거시 서비스" }
         assertEquals(Role.Button, field.role)
         assertFalse(field.isSmallerThan(MinimumTouchTargetSize))
+    }
+
+    @Test
+    fun `서비스명 라벨은 필수 항목으로 표시한다`() {
+        composeRule.setContent {
+            AfternoteTheme {
+                EditorServiceSelectionField(
+                    selectedService = null,
+                    placeholder = "소셜네트워크 선택하기",
+                    onClick = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("서비스명, 필수 항목").assertIsDisplayed()
     }
 
     /** 시트 본문이 그리는 서비스 행 이름을 표시 순서대로 모은다. 검색 입력창은 Button 이 아니라 빠진다. */

@@ -28,6 +28,10 @@ internal interface SettingNavActions {
 
     fun onPushNotificationClick()
 
+    fun onDelegateClick()
+
+    fun onAnniversaryClick()
+
     fun onRecipientListClick()
 
     fun onDeliveryConditionsClick()

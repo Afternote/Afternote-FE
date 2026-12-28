@@ -69,3 +69,10 @@
 -keepclassmembernames class com.afternote.** extends java.lang.Enum {
     <fields>;
 }
+
+# 직렬화 DTO — 앱이 응답 값을 읽지 않는 API 도 응답 타입은 남긴다.
+# Retrofit 은 서비스 함수의 제네릭 시그니처에서 응답 타입을 읽어 변환기를 만든다. 앱 코드가 그 DTO 를
+# 한 번도 쓰지 않으면 R8 이 클래스를 지우고, release 빌드에서만 요청 전에 IllegalArgumentException 이
+# 난다(#2356). Retrofit 의 규칙은 바깥 타입(BaseResponse)까지만 남기고 타입 인자는 남기지 않는다.
+# 이름 난독화는 그대로 둔다.
+-keep,allowobfuscation @kotlinx.serialization.Serializable class com.afternote.**Dto

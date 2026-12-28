@@ -45,16 +45,16 @@ export const AREA_LABEL_BY_MODULE = Object.freeze({
 });
 
 export const ASSIGNEE_BY_MODULE = Object.freeze({
-    afternote: "1hyok",
+    afternote: "onlyread1book",
     onboarding: "Sadturtleman",
-    core: "1hyok",
-    receiver: "1hyok",
-    setting: "1hyok",
+    core: "onlyread1book",
+    receiver: "onlyread1book",
+    setting: "onlyread1book",
     timeletter: "koongmai",
     mindrecord: "Sadturtleman",
     home: "Sadturtleman",
-    app: "1hyok",
-    platform: "1hyok",
+    app: "onlyread1book",
+    platform: "onlyread1book",
 });
 
 // #1910: 담당 이관은 모듈마다 소급 범위를 고를 수 있다. 경계(fromIssue)를 두면 그 번호 미만의

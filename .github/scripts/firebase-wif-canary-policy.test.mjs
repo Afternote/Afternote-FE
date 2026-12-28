@@ -39,7 +39,7 @@ test("production distribution authenticates with WIF just before upload", () => 
     "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
   );
   const authIndex = productionWorkflow.indexOf(
-    "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093",
+    "google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77",
   );
   const finalDigestCheckIndex = productionWorkflow.indexOf(
     'assert "$RELEASE_APK_PATH" "$EXPECTED_SHA256"',
@@ -81,7 +81,7 @@ test("WIF credentials are issued only after the release APK build", () => {
     "actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6",
   );
   const authIndex = canaryWorkflow.indexOf(
-    "google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093",
+    "google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77",
   );
   const finalDigestCheckIndex = canaryWorkflow.indexOf(
     'assert "$RELEASE_APK_PATH" "$EXPECTED_SHA256"',

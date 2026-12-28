@@ -49,6 +49,14 @@ internal class SettingLocalNavActions(
         backStack.add(SettingRoute.PushNotificationRoute)
     }
 
+    override fun onDelegateClick() {
+        backStack.add(SettingRoute.DelegateRoute)
+    }
+
+    override fun onAnniversaryClick() {
+        backStack.add(SettingRoute.AnniversaryRoute)
+    }
+
     override fun onRecipientListClick() {
         backStack.add(SettingRoute.RecipientListRoute())
     }

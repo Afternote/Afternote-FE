@@ -127,6 +127,109 @@ class ReleaseKeyGuardTest {
         assertNull(result.task(":checkReleaseSigningForRelease"))
     }
 
+    @Test
+    fun `다른 Firebase 프로젝트의 설정이면 release 경로가 실패한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+        writeGoogleServices("afternote-b4d3c")
+
+        val result = runner("bundleRelease").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":checkFirebaseProjectForRelease")?.outcome)
+        assertTrue(result.output.contains("현재 project_id: afternote-b4d3c"))
+    }
+
+    @Test
+    fun `Firebase 설정 파일이 없으면 release 경로가 실패한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+
+        val result = runner("bundleRelease").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":checkFirebaseProjectForRelease")?.outcome)
+    }
+
+    @Test
+    fun `팀 프로젝트와 CI 자리표시 설정은 release 경로를 통과한다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+
+        listOf("afternote-android", "afternote-ci-stub").forEach { projectId ->
+            writeGoogleServices(projectId)
+
+            val result = runner("bundleRelease").build()
+
+            assertEquals(TaskOutcome.SUCCESS, result.task(":checkFirebaseProjectForRelease")?.outcome)
+        }
+    }
+
+    @Test
+    fun `다른 Firebase 프로젝트의 설정이어도 debug 경로는 가드를 태우지 않는다`() {
+        writeStubProject("requireFirebaseProjectForReleaseBuild()")
+        writeGoogleServices("afternote-b4d3c")
+
+        val result = runner("assembleDebug").build()
+
+        assertNull(result.task(":checkFirebaseProjectForRelease"))
+    }
+
+    @Test
+    fun `main 에 없는 커밋이면 Play용 release 경로가 실패한다`() {
+        writeStubProject("requireMainCommitForPlayBuild()")
+        initMainRepository()
+        git("commit", "--allow-empty", "-m", "develop only")
+
+        val result = playRunner("bundleRelease").buildAndFail()
+
+        assertEquals(TaskOutcome.FAILED, result.task(":checkPlayBuildCommitForRelease")?.outcome)
+        assertTrue(result.output.contains("origin/main 에 없어"))
+    }
+
+    @Test
+    fun `main 에 있는 커밋이면 Play용 release 경로가 통과한다`() {
+        writeStubProject("requireMainCommitForPlayBuild()")
+        initMainRepository()
+
+        val result = playRunner("bundleRelease").build()
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":checkPlayBuildCommitForRelease")?.outcome)
+    }
+
+    @Test
+    fun `Play 표시가 없으면 어느 커밋이든 release 경로를 막지 않는다`() {
+        writeStubProject("requireMainCommitForPlayBuild()")
+        initMainRepository()
+        git("commit", "--allow-empty", "-m", "develop only")
+
+        val result = runner("bundleRelease").build()
+
+        assertNull(result.task(":checkPlayBuildCommitForRelease"))
+    }
+
+    /** 커밋 하나를 만들고 그 커밋을 `origin/main` 으로 둔다. */
+    private fun initMainRepository() {
+        git("init")
+        git("commit", "--allow-empty", "-m", "main")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+    }
+
+    private fun git(vararg arguments: String) {
+        val config =
+            listOf("user.name=test", "user.email=test@example.com", "commit.gpgsign=false", "core.hooksPath=/dev/null")
+        val process =
+            ProcessBuilder(listOf("git") + config.flatMap { listOf("-c", it) } + arguments)
+                .directory(projectDir.root)
+                .redirectErrorStream(true)
+                .start()
+        val output = process.inputStream.bufferedReader().readText()
+        assertEquals(output, 0, process.waitFor())
+    }
+
+    private fun playRunner(vararg arguments: String): GradleRunner =
+        runner(*arguments).withEnvironment(System.getenv() + ("AFTERNOTE_STORE_DISTRIBUTED_BUILD" to "true"))
+
+    private fun writeGoogleServices(projectId: String) {
+        File(projectDir.root, "google-services.json")
+            .writeText("""{"project_info": {"project_id": "$projectId"}}""")
+    }
+
     private fun writeStubProject(guardWiring: String) {
         val classpathLiteral =
             guardClasspath()

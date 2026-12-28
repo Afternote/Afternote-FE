@@ -22,6 +22,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 implementation("androidx-activity-compose")
                 implementation("androidx-lifecycle-runtime-ktx")
             }
+
+            requireFirebaseProjectForReleaseBuild()
+            requireMainCommitForPlayBuild()
         }
     }
 }

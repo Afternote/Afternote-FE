@@ -52,6 +52,10 @@ dependencies {
         implementation("org.jdom:jdom2:${libs.versions.jdom2.get()}") {
             because("GHSA-2363-cqg2-863c — 2.0.6.1 미만 취약 — #985")
         }
+        // AGP 9.3.2 가 33.4.0-jre 를 끌어온다. 루트의 securityFloors 는 플러그인 클래스패스에 닿지 않는다(#2325).
+        implementation("com.google.guava:guava:${libs.versions.guavaAndroid.get()}") {
+            because("GHSA-xxph-c9ww-hj94: 33.4.0-jre 취약, #2325")
+        }
         implementation("org.freemarker:freemarker:${libs.versions.freemarker.get()}") {
             because("GHSA-27j2-h3m2-8237 — 2.3.35 미만 취약, kover 0.9.9 경유 2.3.32 잔존 — #2204")
         }
